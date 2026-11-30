@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pages Router event configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "flatten",
+        "preserve"
+      ]
+    },
+    "flatten": {
+      "type": "boolean"
+    },
+    "exclude": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "mount": {
+      "type": "string",
+      "pattern": "^/[A-Za-z0-9._~-]+(?:/[A-Za-z0-9._~-]+)*/?$"
+    },
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^/[A-Za-z0-9._~-]+(?:/[A-Za-z0-9._~-]+)*/?$"
+      }
+    }
+  },
+  "not": {
+    "required": [
+      "mode",
+      "flatten"
+    ]
+  }
+}

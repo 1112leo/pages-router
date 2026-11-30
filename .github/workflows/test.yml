@@ -1,0 +1,21 @@
+name: Test router
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in tests/test_*.py; do python3 "$file"; done

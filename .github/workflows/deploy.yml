@@ -1,0 +1,81 @@
+name: Pages Router
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-router-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      base_path: ${{ steps.pages.outputs.base_path }}
+    steps:
+      - name: Check out site source
+        uses: actions/checkout@v7.0.1
+        with:
+          path: site-source
+          persist-credentials: false
+      - name: Check out this router at the workflow commit
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: router-engine
+          persist-credentials: false
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6.0.0
+      - name: Build and validate site
+        working-directory: site-source
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: python3 ../router-engine/src/router.py build
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: site-source/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6.0.0
+      - name: Check Pages mount
+        env:
+          BUILT: ${{ needs.build.outputs.base_path }}
+          CURRENT: ${{ steps.pages.outputs.base_path }}
+        run: |
+          if [[ "${BUILT%/}" != "${CURRENT%/}" ]]; then
+            echo '::error::Pages mount changed during build. Re-run the workflow.'
+            exit 1
+          fi
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
+        continue-on-error: true
+      - name: Wait before retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+      - name: Retry deployment
+        id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5.0.1

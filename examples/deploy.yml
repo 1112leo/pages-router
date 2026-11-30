@@ -1,0 +1,13 @@
+name: Deploy Pages
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    uses: 1112leo/pages-router/.github/workflows/deploy.yml@main

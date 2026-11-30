@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pages Router pages configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "flatten",
+        "preserve"
+      ]
+    },
+    "flatten": {
+      "type": "boolean"
+    },
+    "exclude": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rebase_absolute": {
+      "type": "boolean",
+      "default": true
+    },
+    "auto_index": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "not": {
+    "required": [
+      "mode",
+      "flatten"
+    ]
+  }
+}
